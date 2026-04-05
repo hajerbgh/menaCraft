@@ -31,16 +31,21 @@ class AnalyzeResponse {
   factory AnalyzeResponse.fromJson(Map<String, dynamic> json) {
     final svc = json['service_scores'] as Map<String, dynamic>?;
     return AnalyzeResponse(
-      verdict:      json['verdict'] ?? 'FAKE',
-      score:        (json['score'] as num).toDouble(),
-      confidence:   json['confidence'] ?? 'medium',
-      contentType:  json['content_type'] ?? 'text',
-      flags:        List<String>.from(json['flags'] ?? []),
-      explanation:  json['explanation'] ?? '',
-      deepfakeScore: svc?['deepfake'] != null ? (svc!['deepfake'] as num).toDouble() : null,
-      visionScore:   svc?['vision']   != null ? (svc!['vision']   as num).toDouble() : null,
-      sourceScore:   svc?['source']   != null ? (svc!['source']   as num).toDouble() : null,
-      contentScore:  svc?['content']  != null ? (svc!['content']  as num).toDouble() : null,
+      verdict: json['verdict'] ?? 'FAKE',
+      score: (json['score'] as num).toDouble(),
+      confidence: json['confidence'] ?? 'medium',
+      contentType: json['content_type'] ?? 'text',
+      flags: List<String>.from(json['flags'] ?? []),
+      explanation: json['explanation'] ?? '',
+      deepfakeScore: svc?['deepfake'] != null
+          ? (svc!['deepfake'] as num).toDouble()
+          : null,
+      visionScore:
+          svc?['vision'] != null ? (svc!['vision'] as num).toDouble() : null,
+      sourceScore:
+          svc?['source'] != null ? (svc!['source'] as num).toDouble() : null,
+      contentScore:
+          svc?['content'] != null ? (svc!['content'] as num).toDouble() : null,
     );
   }
 }
@@ -63,8 +68,10 @@ class ApiService {
             if (text != null && text.isNotEmpty) 'text': text,
             if (imageUrl != null && imageUrl.isNotEmpty) 'image_url': imageUrl,
             if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
-            if (sourceUrl != null && sourceUrl.isNotEmpty) 'source_url': sourceUrl,
-            if (accountName != null && accountName.isNotEmpty) 'account_name': accountName,
+            if (sourceUrl != null && sourceUrl.isNotEmpty)
+              'source_url': sourceUrl,
+            if (accountName != null && accountName.isNotEmpty)
+              'account_name': accountName,
             'platform': platform,
             'lang': lang,
           }),

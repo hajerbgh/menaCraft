@@ -158,10 +158,10 @@ class _HistCard extends StatelessWidget {
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: Container(height: 6, decoration: BoxDecoration(color: C.bg2, borderRadius: BorderRadius.circular(100)),
-            child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: item.response.score / 100,
+            child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: item.response.score,
               child: Container(decoration: BoxDecoration(color: sc, borderRadius: BorderRadius.circular(100)))))),
           const SizedBox(width: 12),
-          Text('${item.response.score}/100', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sc)),
+          Text('${(item.response.score * 100).round()}%', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: sc)),
         ]),
         if (item.response.explanation.isNotEmpty) ...[
           const SizedBox(height: 8),

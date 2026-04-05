@@ -66,7 +66,7 @@ class VerdictBadge extends StatelessWidget {
 
 // ─── Score Bar ─────────────────────────────────────────────────────────────────
 class ScoreBar extends StatefulWidget {
-  final int score;
+  final double score;   // 0.0 – 1.0
   final Color color;
   final double height;
 
@@ -84,7 +84,7 @@ class _ScoreBarState extends State<ScoreBar> with SingleTickerProviderStateMixin
   void initState() {
     super.initState();
     _ctrl = AnimationController(duration: const Duration(milliseconds: 1000), vsync: this);
-    _anim = Tween<double>(begin: 0, end: widget.score / 100).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
+    _anim = Tween<double>(begin: 0, end: widget.score).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
     _ctrl.forward();
   }
 
@@ -108,7 +108,7 @@ class _ScoreBarState extends State<ScoreBar> with SingleTickerProviderStateMixin
 
 // ─── Big Result Card ───────────────────────────────────────────────────────────
 class ResultCard extends StatelessWidget {
-  final int score;
+  final double score;   // 0.0 – 1.0
   final Verdict verdict;
   final String explanation;
 
@@ -124,8 +124,8 @@ class ResultCard extends StatelessWidget {
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           VerdictBadge(verdict: verdict, fontSize: 14),
           Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Text('$score', style: TextStyle(fontSize: 48, fontWeight: FontWeight.w900, color: sc, height: 1)),
-            const Text('/100', style: TextStyle(fontSize: 16, color: C.text3, fontWeight: FontWeight.w500)),
+            Text('${(score * 100).round()}', style: TextStyle(fontSize: 48, fontWeight: FontWeight.w900, color: sc, height: 1)),
+            const Text('%', style: TextStyle(fontSize: 16, color: C.text3, fontWeight: FontWeight.w500)),
           ]),
         ]),
         const SizedBox(height: 12),
@@ -148,7 +148,7 @@ class ResultCard extends StatelessWidget {
 // ─── Axis Card ─────────────────────────────────────────────────────────────────
 class AxisCard extends StatelessWidget {
   final String label;
-  final int score;
+  final double score;   // 0.0 – 1.0
   final IconData icon;
 
   const AxisCard({super.key, required this.label, required this.score, required this.icon});
@@ -165,7 +165,7 @@ class AxisCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(label, style: const TextStyle(fontSize: 11, color: C.text3, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text('$score', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: sc)),
+          Text('${(score * 100).round()}%', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: sc)),
           const SizedBox(height: 6),
           ScoreBar(score: score, color: sc, height: 4),
         ]),

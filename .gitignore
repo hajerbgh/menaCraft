@@ -6,8 +6,9 @@ __pycache__/
 venv/
 *.egg-info/
 
-# Environment - NEVER commit real keys
-backend/.env
+# Environment (NEVER commit secrets)
+.env
+.env.*
 
 # Node
 node_modules/
@@ -19,6 +20,10 @@ mobile_flutter/.dart_tool/
 mobile_flutter/build/
 mobile_flutter/.flutter-plugins
 mobile_flutter/.flutter-plugins-dependencies
+
+# Build
+build/
+.dart_tool/
 
 # OS
 .DS_Store

@@ -118,14 +118,14 @@ Verdict verdictFromString(String s) {
   }
 }
 
-Color scoreColor(int score) {
-  if (score >= 75) return C.reliable;
-  if (score >= 40) return C.doubtful;
+Color scoreColor(double score) {
+  if (score >= 0.70) return C.reliable;
+  if (score >= 0.40) return C.doubtful;
   return C.fake;
 }
 
 // Simple explanation generator for non-technical users
-String simplifyExplanation(String explanation, Verdict verdict, int score) {
+String simplifyExplanation(String explanation, Verdict verdict, double score) {
   if (explanation.isEmpty) {
     switch (verdict) {
       case Verdict.reliable:

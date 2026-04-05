@@ -158,7 +158,7 @@ class _RecentRow extends StatelessWidget {
           Text(item.text ?? 'Analyse image', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.navy)),
           Text('${item.platform} · ${item.relativeDate}', style: const TextStyle(fontSize: 11, color: C.text3)),
         ])),
-        Text('${item.response.score}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: scoreColor(item.response.score))),
+        Text('${(item.response.score * 100).round()}%', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: scoreColor(item.response.score))),
       ]),
     );
   }

@@ -33,9 +33,11 @@ class HistoryItem {
         text: j['text'],
         platform: j['platform'] ?? '',
         response: AnalyzeResponse(
-          verdict: j['verdict'],
-          score: j['score'],
-          flags: List<String>.from(j['flags'] ?? []),
+          verdict:     j['verdict'],
+          score:       (j['score'] as num).toDouble(),
+          confidence:  j['confidence'] ?? 'medium',
+          contentType: j['content_type'] ?? 'text',
+          flags:       List<String>.from(j['flags'] ?? []),
           explanation: j['explanation'] ?? '',
         ),
       );
