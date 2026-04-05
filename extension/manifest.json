@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "VerifAI",
+  "version": "1.0",
+  "description": "Détection de fake news en temps réel",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+  "http://localhost:8000/*",
+  "https://*/*",
+  "http://*/*"
+],
+  "background": {
+    "service_worker": "background/service_worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.twitter.com/*",
+        "*://*.x.com/*",
+        "*://*.facebook.com/*",
+        "*://*.instagram.com/*"
+      ],
+      "js": ["content/observer.js"],
+      "css": ["content/badge.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "VerifAI"
+  }
+}

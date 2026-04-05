@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerifAI — Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0A0D14; color: #F0F2F8; min-height: 100vh; }
+
+  header {
+    padding: 20px 32px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid #1F2536;
+  }
+  header .logo { font-size: 24px; font-weight: 800; color: #00E5A0; }
+  header .tagline { font-size: 13px; color: #8B92A8; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+
+  h2 { font-size: 13px; font-weight: 600; color: #8B92A8; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+
+  .card { background: #111520; border: 1px solid #1F2536; border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+
+  textarea, input[type=text] {
+    width: 100%; background: #0A0D14; border: 1px solid #1F2536; border-radius: 10px;
+    color: #F0F2F8; font-size: 14px; padding: 12px 14px; resize: vertical; outline: none;
+    transition: border-color .2s;
+  }
+  textarea:focus, input[type=text]:focus { border-color: #00E5A0; }
+  textarea { min-height: 100px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  @media(max-width:600px){ .row { grid-template-columns: 1fr; } }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .preset {
+    background: #181D2B; border: 1px solid #1F2536; border-radius: 20px;
+    padding: 5px 12px; font-size: 12px; color: #8B92A8; cursor: pointer;
+    transition: all .15s;
+  }
+  .preset:hover { border-color: #00E5A0; color: #00E5A0; }
+
+  .btn {
+    width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 15px; font-weight: 700; letter-spacing: .02em;
+    background: #00E5A0; color: #0A0D14; margin-top: 20px;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:hover { opacity: .9; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Result */
+  #result { display: none; }
+
+  .verdict-banner {
+    border-radius: 16px; padding: 28px; text-align: center; margin-bottom: 20px;
+  }
+  .verdict-banner.RELIABLE { background: linear-gradient(135deg, #0d2e1f, #112e22); border: 1px solid #00E5A0; }
+  .verdict-banner.DOUBTFUL { background: linear-gradient(135deg, #2e1f0d, #2e2011); border: 1px solid #FF8C42; }
+  .verdict-banner.FAKE     { background: linear-gradient(135deg, #2e0d13, #2e1118); border: 1px solid #FF4D6A; }
+
+  .verdict-emoji { font-size: 48px; margin-bottom: 8px; }
+  .verdict-label { font-size: 28px; font-weight: 800; }
+  .verdict-label.RELIABLE { color: #00E5A0; }
+  .verdict-label.DOUBTFUL { color: #FF8C42; }
+  .verdict-label.FAKE     { color: #FF4D6A; }
+
+  .score-row { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 10px; }
+  .score-big { font-size: 20px; font-weight: 700; }
+  .confidence-pill {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+  }
+  .confidence-high   { background: #0d2e1f; color: #00E5A0; border: 1px solid #00E5A0; }
+  .confidence-medium { background: #2e1f0d; color: #FF8C42; border: 1px solid #FF8C42; }
+  .confidence-low    { background: #1F2536; color: #8B92A8; border: 1px solid #8B92A8; }
+
+  .engines-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media(max-width:500px){ .engines-grid { grid-template-columns: 1fr; } }
+
+  .engine-card { background: #111520; border: 1px solid #1F2536; border-radius: 12px; padding: 14px; }
+  .engine-name { font-size: 11px; color: #8B92A8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+  .engine-score { font-size: 22px; font-weight: 800; }
+  .engine-bar { height: 4px; border-radius: 2px; background: #1F2536; margin-top: 8px; overflow: hidden; }
+  .engine-bar-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+
+  .explanation-card { background: #111520; border: 1px solid #1F2536; border-radius: 12px; padding: 16px; margin-bottom: 16px; line-height: 1.6; font-size: 14px; color: #C8CDD8; }
+
+  .flags-box { background: #1a0d0f; border: 1px solid #4a1520; border-radius: 12px; padding: 14px; }
+  .flags-title { font-size: 11px; color: #FF4D6A; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; font-weight: 700; }
+  .flag-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #ff8a9b; padding: 4px 0; }
+
+  .content-type-badge {
+    display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    background: #181D2B; border: 1px solid #1F2536; color: #8B92A8; margin-top: 8px;
+  }
+
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #0A0D14; border-top-color: #0A0D14; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .reset-btn {
+    width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #1F2536;
+    background: transparent; color: #8B92A8; font-size: 13px; cursor: pointer; margin-top: 12px;
+    transition: all .15s;
+  }
+  .reset-btn:hover { border-color: #8B92A8; color: #F0F2F8; }
+
+  .backend-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8B92A8; margin-bottom: 16px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.ok  { background: #00E5A0; }
+  .dot.err { background: #FF4D6A; }
+  .dot.checking { background: #FF8C42; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">🛡️ VerifAI</div>
+    <div class="tagline">Détection de fausses informations & contenus IA — Deep Think IT</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="backend-status">
+    <div class="dot checking" id="dot"></div>
+    <span id="status-text">Connexion au backend…</span>
+  </div>
+
+  <div id="form-section">
+    <div class="card">
+      <h2>Contenu à analyser</h2>
+      <textarea id="text-input" placeholder="Colle ici le texte du post, article, ou claim à vérifier…"></textarea>
+
+      <div class="presets">
+        <span class="preset" onclick="fillPreset('fake_health')">🏥 Santé</span>
+        <span class="preset" onclick="fillPreset('fake_politics')">🏛️ Politique</span>
+        <span class="preset" onclick="fillPreset('fake_5g')">📡 5G</span>
+        <span class="preset" onclick="fillPreset('missing')">🔍 Disparition</span>
+        <span class="preset" onclick="fillPreset('deepfake_img')">🤖 Image IA</span>
+        <span class="preset" onclick="fillPreset('deepfake_video')">🎬 Vidéo Deepfake</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Contexte (optionnel)</h2>
+      <div class="row">
+        <div>
+          <h2 style="margin-bottom:6px">Image URL</h2>
+          <input type="text" id="image-url" placeholder="https://…">
+        </div>
+        <div>
+          <h2 style="margin-bottom:6px">Vidéo URL (YouTube / .mp4)</h2>
+          <input type="text" id="video-url" placeholder="https://youtube.com/watch?v=…">
+        </div>
+        <div>
+          <h2 style="margin-bottom:6px">URL source</h2>
+          <input type="text" id="source-url" placeholder="https://…">
+        </div>
+        <div>
+          <h2 style="margin-bottom:6px">Compte</h2>
+          <input type="text" id="account" placeholder="@username">
+        </div>
+        <div>
+          <h2 style="margin-bottom:6px">Plateforme</h2>
+          <input type="text" id="platform" placeholder="Facebook, Twitter…">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" id="analyze-btn" onclick="analyze()">Analyser</button>
+  </div>
+
+  <div id="result"></div>
+
+</div>
+
+<script>
+const BACKEND = 'http://localhost:8000';
+
+const PRESETS = {
+  fake_health: {
+    text: "URGENT : Le vaccin COVID contient des puces 5G qui trackent votre position GPS en temps réel. Des médecins lanceurs d'alerte révèlent la vérité cachée par les gouvernements. Partagez avant censure !",
+    image_url: "", source_url: "https://veritenews247.tk", account: "truth_reveals99", platform: "Facebook"
+  },
+  fake_politics: {
+    text: "Le président a signé secrètement un accord pour vendre le pays à une puissance étrangère. Des documents confidentiels prouvent la trahison. Les médias mainstream font le silence.",
+    image_url: "", source_url: "https://breakingnews-alert.ml", account: "realtruth_exposed", platform: "Twitter"
+  },
+  fake_5g: {
+    text: "PROUVÉ scientifiquement : Les antennes 5G affaiblissent le système immunitaire et causent des cancers. 47 pays ont déjà interdit la technologie. Pourquoi nos dirigeants nous mentent-ils ?",
+    image_url: "", source_url: "", account: "", platform: ""
+  },
+  missing: {
+    text: "Communiqué officiel de la mairie de Tunis : Suite aux inondations du 8 avril, les habitants du quartier El Menzah sont invités à évacuer les zones basses. Les équipes de la protection civile sont mobilisées. Restez informés via nos canaux officiels.",
+    image_url: "",
+    source_url: "https://commune.tunis.gov.tn", account: "", platform: ""
+  },
+  deepfake_video: {
+    text: "Discours choquant du président — il avoue tout en direct. Vidéo censurée par les médias !",
+    image_url: "", video_url: "https://www.youtube.com/watch?v=cQ54GDm1eL0",
+    source_url: "https://verite-cachee.tk", account: "truth_exposed99", platform: "YouTube"
+  },
+  deepfake_img: {
+    text: "Le ministre de l'intérieur aperçu hier soir dans une soirée privée scandaleuse. Photo exclusive.",
+    image_url: "https://thispersondoesnotexist.com/",
+    source_url: "https://scandale-exclusif.tk", account: "exclusif_news22", platform: "Twitter"
+  }
+};
+
+function fillPreset(key) {
+  const p = PRESETS[key];
+  document.getElementById('text-input').value = p.text;
+  document.getElementById('image-url').value   = p.image_url;
+  document.getElementById('source-url').value  = p.source_url;
+  document.getElementById('account').value     = p.account;
+  document.getElementById('platform').value    = p.platform;
+}
+
+async function checkBackend() {
+  const dot  = document.getElementById('dot');
+  const text = document.getElementById('status-text');
+  try {
+    const r = await fetch(`${BACKEND}/health`);
+    if (r.ok) {
+      dot.className = 'dot ok';
+      text.textContent = 'Backend connecté ✓';
+    } else throw new Error();
+  } catch {
+    dot.className = 'dot err';
+    text.textContent = 'Backend hors ligne — lance: uvicorn main:app --reload';
+  }
+}
+
+function scoreColor(pct) {
+  if (pct >= 75) return '#00E5A0';
+  if (pct >= 40) return '#FF8C42';
+  return '#FF4D6A';
+}
+
+function engineLabel(key) {
+  return { deepfake: 'Deepfake / IA', vision: 'Vision LLM', reverse: 'Contexte image', content: 'Analyse contenu', source: 'Source' }[key] || key;
+}
+
+function renderResult(data) {
+  const pct    = Math.round(data.score * 100);
+  const emoji  = data.verdict === 'RELIABLE' ? '🟢' : data.verdict === 'DOUBTFUL' ? '🟠' : '🔴';
+  const label  = data.label || data.verdict;
+  const confCls = `confidence-${data.confidence || 'medium'}`;
+
+  let enginesHtml = '';
+  if (data.service_scores && Object.keys(data.service_scores).length) {
+    const cards = Object.entries(data.service_scores).map(([k, v]) => {
+      const p = Math.round(v * 100);
+      const c = scoreColor(p);
+      return `<div class="engine-card">
+        <div class="engine-name">${engineLabel(k)}</div>
+        <div class="engine-score" style="color:${c}">${p}%</div>
+        <div class="engine-bar"><div class="engine-bar-fill" style="width:${p}%;background:${c}"></div></div>
+      </div>`;
+    }).join('');
+    enginesHtml = `<div class="engines-grid">${cards}</div>`;
+  }
+
+  const flagsHtml = data.flags && data.flags.length
+    ? `<div class="flags-box">
+        <div class="flags-title">⚠ Signaux détectés</div>
+        ${data.flags.map(f => `<div class="flag-item"><span>▸</span><span>${f}</span></div>`).join('')}
+      </div>`
+    : '';
+
+  const expl = data.explanation && data.explanation !== 'Analyse complétée.'
+    ? `<div class="explanation-card">${data.explanation}</div>` : '';
+
+  document.getElementById('result').innerHTML = `
+    <div class="verdict-banner ${data.verdict}">
+      <div class="verdict-emoji">${emoji}</div>
+      <div class="verdict-label ${data.verdict}">${label}</div>
+      <div class="score-row">
+        <span class="score-big">Score : ${pct}%</span>
+        <span class="confidence-pill ${confCls}">confiance ${data.confidence || ''}</span>
+      </div>
+      <span class="content-type-badge">📄 ${data.content_type || 'text'}</span>
+    </div>
+
+    ${enginesHtml}
+    ${expl}
+    ${flagsHtml}
+
+    <button class="reset-btn" onclick="reset()">↩ Nouvelle analyse</button>
+  `;
+  document.getElementById('result').style.display = 'block';
+}
+
+async function analyze() {
+  const text      = document.getElementById('text-input').value.trim();
+  const image_url = document.getElementById('image-url').value.trim();
+  const video_url = document.getElementById('video-url').value.trim();
+  const source_url= document.getElementById('source-url').value.trim();
+  const account   = document.getElementById('account').value.trim();
+  const platform  = document.getElementById('platform').value.trim();
+
+  if (!text && !image_url && !video_url && !source_url) {
+    alert('Fournis au moins un texte, une image ou une URL.');
+    return;
+  }
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Analyse en cours…';
+  document.getElementById('result').style.display = 'none';
+
+  const body = {};
+  if (text)       body.text         = text;
+  if (image_url)  body.image_url    = image_url;
+  if (video_url)  body.video_url    = video_url;
+  if (source_url) body.source_url   = source_url;
+  if (account)    body.account_name = account.replace('@','');
+  if (platform)   body.platform     = platform;
+  body.lang = 'fr';
+
+  try {
+    const r = await fetch(`${BACKEND}/api/v1/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'Erreur serveur');
+    document.getElementById('form-section').style.display = 'none';
+    renderResult(data);
+  } catch (e) {
+    alert('Erreur : ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Analyser';
+  }
+}
+
+function reset() {
+  document.getElementById('form-section').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('result').innerHTML = '';
+}
+
+checkBackend();
+</script>
+</body>
+</html>

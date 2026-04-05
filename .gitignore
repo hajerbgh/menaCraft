@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Environment - NEVER commit real keys
+backend/.env
+
+# Node
+node_modules/
+.expo/
+*.log
+
+# Flutter
+mobile_flutter/.dart_tool/
+mobile_flutter/build/
+mobile_flutter/.flutter-plugins
+mobile_flutter/.flutter-plugins-dependencies
+
+# OS
+.DS_Store
+Thumbs.db

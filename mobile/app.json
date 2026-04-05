@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "VerifAI",
+    "slug": "verifai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.verifai.app"
+    }
+  }
+}

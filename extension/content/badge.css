@@ -1,0 +1,30 @@
+.verifai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 6px;
+  border: none;
+  z-index: 9999;
+}
+.verifai-badge.reliable  { background: #d1fae5; color: #065f46; }
+.verifai-badge.doubtful  { background: #fef3c7; color: #92400e; }
+.verifai-badge.fake      { background: #fee2e2; color: #991b1b; }
+.verifai-badge.loading   { background: #e5e7eb; color: #6b7280; }
+
+.verifai-tooltip {
+  position: absolute;
+  background: #1f2937;
+  color: #f9fafb;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  max-width: 260px;
+  z-index: 99999;
+  pointer-events: none;
+  line-height: 1.5;
+}
